@@ -298,55 +298,55 @@ function ReceiveCallback( ~, ~,handles)
                 drawnow limitrate
             end
             
-       %% gait analysis  ，第一次测试的时候耗时比较长，第二次之后就会快许多，能够实现实时的曲线变化
-       
-            Fs = 30;
-            % 多个传感器块串起来
-            Row = [1 2 3 4 5 3 4 5 2 6 4 5 7 5 7 8];
-            Col = [7 7 7 7 7 6 6 6 5 5 4 4 4 3 3 1];
-            merge_R = [8 7 7];
-            merge_C = [2 1 2];
-        
-            coef = [];  
-            
-        if (mod(length_data,256) == 0)
-            tic;
-%             cd ' D:\1-embed\4-Serial_GUI'
-
-            % 多个传感器块串起来
-            for row_col = 1:length(Row) 
-
-                row = Row(row_col);
-                col = Col(row_col);
-                
-                if row == 8
-                    ser = reshape(after(row,col,end-256+1:end),1,256);% 某个传感器的时间序列
-                    serial = ser/mean(ser);
-                else
-                    ser = reshape(after(row,col,end-256+1:end),1,256);% 某个传感器的时间序列
-                    for ii = 1:length(merge_R)
-                        ser = ser + reshape(after(merge_R(ii),merge_C(ii),end-256+1:end),1,256);
-                    end
-                    ser = ser/4;
-                    serial = ser/mean(ser);
-                end
-                
-                %%傅里叶系数计算
-                NFFT = 256;                                                 % 频率图的点数
-                A = abs(fft(serial,NFFT));                                  % 频域幅值
-                f = Fs/2*linspace(0, 1, NFFT/2);                            % 采样点数决定了频率分辨力
-                A_f = [A(1) 2*A(2:NFFT/2)]./NFFT;
-
-                temp = [sum(A_f(f>0 & f<=2)) sum(A_f(f>2 & f<=4)) sum(A_f(f>4 & f<=6)) sum(A_f(f>6 & f<=8)) sum(A_f(f>8 & f<=10))];
-                coef = [coef temp];                                         % 多个传感器块串起来
-            end
-
-            result = Model_py(coef,'matlab')                 % 返回字符结果
-%             result = Model_py(coef,'python') 
-            fprintf('你的分类结果为%s',char(result));
-            toc
-            set(handles.st, 'String', result);
-        end
+%        %% gait analysis  ，第一次测试的时候耗时比较长，第二次之后就会快许多，能够实现实时的曲线变化
+%        
+%             Fs = 30;
+%             % 多个传感器块串起来
+%             Row = [1 2 3 4 5 3 4 5 2 6 4 5 7 5 7 8];
+%             Col = [7 7 7 7 7 6 6 6 5 5 4 4 4 3 3 1];
+%             merge_R = [8 7 7];
+%             merge_C = [2 1 2];
+%         
+%             coef = [];  
+%             
+%         if (mod(length_data,256) == 0)
+%             tic;
+% %             cd ' D:\1-embed\4-Serial_GUI'
+% 
+%             % 多个传感器块串起来
+%             for row_col = 1:length(Row) 
+% 
+%                 row = Row(row_col);
+%                 col = Col(row_col);
+%                 
+%                 if row == 8
+%                     ser = reshape(after(row,col,end-256+1:end),1,256);% 某个传感器的时间序列
+%                     serial = ser/mean(ser);
+%                 else
+%                     ser = reshape(after(row,col,end-256+1:end),1,256);% 某个传感器的时间序列
+%                     for ii = 1:length(merge_R)
+%                         ser = ser + reshape(after(merge_R(ii),merge_C(ii),end-256+1:end),1,256);
+%                     end
+%                     ser = ser/4;
+%                     serial = ser/mean(ser);
+%                 end
+%                 
+%                 %%傅里叶系数计算
+%                 NFFT = 256;                                                 % 频率图的点数
+%                 A = abs(fft(serial,NFFT));                                  % 频域幅值
+%                 f = Fs/2*linspace(0, 1, NFFT/2);                            % 采样点数决定了频率分辨力
+%                 A_f = [A(1) 2*A(2:NFFT/2)]./NFFT;
+% 
+%                 temp = [sum(A_f(f>0 & f<=2)) sum(A_f(f>2 & f<=4)) sum(A_f(f>4 & f<=6)) sum(A_f(f>6 & f<=8)) sum(A_f(f>8 & f<=10))];
+%                 coef = [coef temp];                                         % 多个传感器块串起来
+%             end
+% 
+%             result = Model_py(coef,'matlab')                 % 返回字符结果
+% %             result = Model_py(coef,'python') 
+%             fprintf('你的分类结果为%s',char(result));
+%             toc
+%             set(handles.st, 'String', result);
+%         end
 
         else
             %%warning1 串口得到的数据并不是8*8的
