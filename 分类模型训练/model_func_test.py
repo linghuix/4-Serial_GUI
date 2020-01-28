@@ -19,92 +19,24 @@ from sklearn.decomposition import PCA
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 
 from sklearn.model_selection import train_test_split                        # 用于划分数据集
+from sklearn.model_selection import StratifiedKFold
 
 from sklearn.metrics import classification_report   # 评价分类的好坏（精确度,召回率,F1）
 from sklearn.metrics import confusion_matrix        # 评价分类的好坏
 
-import time                         # 计算程序运行时间
+import time                                         # 计算程序运行时间
 
-import scipy.io as sio              # 读取数据包
+import scipy.io as sio                              # 读取数据包
 
-import pickle                       # pickle模块主要函数的应用举例 
+import pickle                                       # pickle模块主要函数的应用举例 
+
+sys.path.append(r'D:\1-embed\4-Serial_GUI\分类模型训练\module')
+import Algori_Compare as my
 
 
 """
 相同样本，不同的算法之间的分类精度比较。
 """
-class Algorithms_result:
-    
-    def __init__(self):
-        self.Algorithms = []
-        self.num = 0
-        self.timecosts = []
-        self.precise_average = []
-        self.precise_variance = []
-        self.precise_view = []
-    
-    """sample - list类型 横向为一个样本，最后一列为分类值"""
-    def addAlgorithm(self,Algorithm):
-        self.Algorithms.append(Algorithm)
-        self.num += 1
-    
-    def compare(self,sampl):
-        target_list = sampl.shape[1]-1       # target 为标签,Sample横向量为一个样本
-        target = sampl[:,target_list]        # 目标分类值
-        Sample = sampl[:,:target_list]
-        # 划分训练集和测试集
-        X_train, X_test, y_train, y_test = train_test_split(Sample, target, test_size=0.3, random_state = 42)
-        
-        for i in range(0, self.num):# 0 - modelnum-1
-        
-            Algori = self.Algorithms[i]
-            Algori.fit(X_train,y_train)
-            
-            # 预测时间的测试
-            time_start=time.time()
-            for iter in range(0, 100):
-                y_pred = Algori.predict(X_test)
-            time_end=time.time()
-            
-            print("算法：", Algori)
-            # 模型的评价指标测试
-            this_scores = cross_val_score(Algori, Sample, target, cv = 10);
-            
-            self.timecosts.append((time_end-time_start)*1000/100) # ms
-            self.precise_average.append(this_scores.mean())
-            self.precise_variance.append(this_scores.std())
-            self.precise_view.append(this_scores.view())
-            #input('next?')
-    
-    def showmessage(self):
-        print('timecosts : ',self.timecosts,'\n','precise_average : ',self.precise_average,'\n')
-        print('precise view',self.precise_view)
-        print('precise_variance',self.precise_variance,'\n')
-
-        
-    def showplt_precise_average(self):
-        import matplotlib.pyplot as plt
-        plt.bar(range(1,self.num+1), self.precise_average,fc='r')
-        plt.ylabel('precise_average')
-        plt.show()
-    
-    def showplt_precise_variance(self):
-        import matplotlib.pyplot as plt
-        plt.bar(range(1,self.num+1), self.precise_variance,fc='r')
-        plt.ylabel('precise_variance')
-        plt.show()
-        
-    def showplt_timecosts(self):
-        import matplotlib.pyplot as plt
-        plt.bar(range(1,self.num+1), self.timecosts,fc='r')
-        plt.ylabel('timecosts')
-        plt.show()
-        
-    def showplt_precise_view(self):
-        import matplotlib.pyplot as plt
-        plt.boxplot(self.precise_view)
-        plt.show()
-        
         
 if __name__=="__main__":
 
@@ -163,17 +95,20 @@ if __name__=="__main__":
     
     
     # 类的初始化
-    result = Algorithms_result()
+    result = my.Algorithms_result()
     
-    algorithm = [pipe_svm1, pipe_svm2, pipe_svm3, pipe_svm4, pipe_svm5, clf_rbfsvm1, clf_linsvm2, transform_lda]
+    # algorithm = [pipe_svm1, pipe_svm2, pipe_svm3, pipe_svm4, pipe_svm5, transform_lda]
+    algorithm = [pipe_svm1, pipe_svm2, pipe_svm3, pipe_svm5]
+    # algorithm = [ pipe_svm2]
     for algorithmIndex in range(len(algorithm)):
         algori = algorithm[algorithmIndex]
         result.addAlgorithm(algori) # array object
         
         
-    dir = 'D:\\1-embed\\4-Serial_GUI\\分类模型训练\\tmp\\features-2.mat'
+    dir = '.\\tmp\\features-5.mat'
     data = sio.loadmat(dir)
-    result.compare(data['group'])
+    skf = StratifiedKFold(n_splits=10)
+    result.compare(data['group'], skf, 0)
         
     # 计算和显示结果
     result.showmessage()
