@@ -17,6 +17,17 @@
   <img src="docs/hero.jpg" width="300" alt="Plantar-pressure sandal of the gait-recognition system">
 </p>
 
+## Demo
+
+Plantar-pressure tests with children wearing the sensor sandals: in a hospital corridor (left) and walking toward the camera (right). Faces are blurred.
+
+<table>
+  <tr>
+    <td width="50%"><video src="https://github.com/user-attachments/assets/60f85666-758c-4623-b7f9-521a0a5a822e" controls muted></video></td>
+    <td width="50%"><video src="https://github.com/user-attachments/assets/f54a868d-6b1c-4747-88c0-89641d3e9ecc" controls muted></video></td>
+  </tr>
+</table>
+
 ## Highlights
 
 - **Low-cost hardware, pressure only** — one 8 × 8 resistive pressure-sensor array (64 cells) under the foot, read by an Arduino (30 Hz) or a smaller STM32F103 board (50 Hz). No cameras, no IMUs.
