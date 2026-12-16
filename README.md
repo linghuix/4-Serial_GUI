@@ -17,8 +17,6 @@
   <img src="docs/hero.jpg" width="300" alt="Plantar-pressure sandal of the gait-recognition system">
 </p>
 
-<!-- TODO: add a short GIF of the GUI during a live test (the repo already has a demo video, 3-最终展示用/1.mp4; a 5–10 s GIF cut from it would work well as docs/demo.gif). -->
-
 ## Highlights
 
 - **Low-cost hardware, pressure only** — one 8 × 8 resistive pressure-sensor array (64 cells) under the foot, read by an Arduino (30 Hz) or a smaller STM32F103 board (50 Hz). No cameras, no IMUs.
@@ -45,7 +43,7 @@
    - STM32F103: 128-byte binary frames (64 × 16-bit values, low byte first).
 2. **Filter** — first-order low-pass filter (bilinear discretisation) on all 64 cells. The cut-off frequency is raised when the pressure changes quickly and lowered when it is steady, so fast heel strikes are kept and noise is removed.
 3. **Extract features**
-   - *Dynamic mode* (`3-最终展示用/serial_GUI.m`): the 64 cells are merged into 16 foot regions; for each region the last 256 samples are normalised and Fourier-transformed, and the amplitude is summed in five bands from 0 to 10 Hz → **80 features**.
+   - *Dynamic mode* (`1-Arduino 展示/serial_GUI.m`): the 64 cells are merged into 16 foot regions; for each region the last 256 samples are normalised and Fourier-transformed, and the amplitude is summed in five bands from 0 to 10 Hz → **80 features**.
    - *Static mode* (`2-ARM小体积/static/展示/serial_GUI.m`): the filtered 8 × 8 map is averaged over 20 frames, baseline-subtracted and normalised → **64 features**.
 4. **Classify** — MATLAB calls `model.py`, which loads the pickled scikit-learn pipeline and returns the label. Labels used in the code: normal, toe-in, toe-out, flat foot, high arch, abnormal, standing still.
 5. **Display** — the live pressure map / sensor curves, then the classification result in the GUI.
@@ -65,9 +63,8 @@
 ## Repository structure
 
 ```text
-3-最终展示用/           Final demo version: dynamic gait recognition GUI (serial_GUI.m/.fig),
-                        Model_py.m (MATLAB → Python bridge), model.py, splash/result images, demo video
-1-Arduino 展示/         Arduino (30 Hz) GUI
+1-Arduino 展示/         Arduino (30 Hz) dynamic gait recognition GUI (serial_GUI.m/.fig),
+                        Model_py.m (MATLAB → Python bridge), model.py
 2-ARM小体积/            STM32F103 (50 Hz) static recognition: GUI in static/展示/,
                         feature extraction (static/数据处理/AI/ARM_50HZ.m), threshold baseline,
                         data viewer 数据阅读器.m
@@ -104,7 +101,7 @@ Requirements: MATLAB (GUIDE GUIs, `serial` object), Python 3 with `numpy`, `scip
    python train_model.py <n_components> <cross_val 0|1> <save 0|1> <cali 0|1>
    # e.g. python train_model.py 4 1 1 0   → tmp/ModelFile.txt
    ```
-2. **Run the GUI**: open `3-最终展示用/serial_GUI.m` in MATLAB, set `COM` and `rate` in `serial_GUI_OpeningFcn`, connect the board and press the start button. After the intro video, the result screen shows the predicted gait class.
+2. **Run the GUI**: open `1-Arduino 展示/serial_GUI.m` in MATLAB, set `COM` and `rate` in `serial_GUI_OpeningFcn`, connect the board and press the start button. The GUI shows the predicted gait class.
 3. **Classify a feature vector from the command line**:
    ```bash
    python model.py "f1,f2,...,f80" 0
