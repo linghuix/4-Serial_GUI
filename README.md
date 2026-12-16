@@ -67,7 +67,7 @@
 ```text
 3-最终展示用/           Final demo version: dynamic gait recognition GUI (serial_GUI.m/.fig),
                         Model_py.m (MATLAB → Python bridge), model.py, splash/result images, demo video
-1-Arduino 展示/         Arduino (30 Hz) GUI, plus trained MATLAB SVM models in 分类模型/
+1-Arduino 展示/         Arduino (30 Hz) GUI
 2-ARM小体积/            STM32F103 (50 Hz) static recognition: GUI in static/展示/,
                         feature extraction (static/数据处理/AI/ARM_50HZ.m), threshold baseline,
                         data viewer 数据阅读器.m
@@ -80,8 +80,8 @@
 ├── human-dynamic.py          stratified 10-fold comparison of 11 pipelines
 ├── module/Algori_Compare.py  reusable comparison / plotting classes
 └── 数据处理结果分析.txt       logged experiment results (in Chinese)
-fig/                    Arduino 30 Hz dynamic recordings (.mat) + preprocessing / calibration scripts
-fig_arm/                STM32F103 50 Hz static recordings: normal, toe-in, toe-out
+fig/                    Arduino 30 Hz preprocessing / calibration scripts
+fig_arm/                STM32F103 50 Hz preprocessing script
 0-传感器按压检测/        Sensor-cell press test (cell numbering photos)
 100-Matlab GUI测试/     Experiments with MATLAB GUI features (backgrounds, video playback)
 ```
@@ -92,9 +92,12 @@ Single branch, `master`. The Arduino and STM32 versions are in separate folders.
 
 ## Build & run
 
+> **Data:** the recorded plantar-pressure data and the trained models are not published, to protect the
+> participants' privacy. To run the pipeline, record your own data with the acquisition board.
+
 Requirements: MATLAB (GUIDE GUIs, `serial` object), Python 3 with `numpy`, `scipy`, `scikit-learn`, `matplotlib`.
 
-1. **Train a model** (dynamic data):
+1. **Train a model** on your own recordings (dynamic data):
    ```bash
    # in MATLAB: run 分类模型训练/Prehandle_Data.m   → tmp/features.mat
    cd 分类模型训练
